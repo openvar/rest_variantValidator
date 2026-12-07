@@ -57,7 +57,7 @@ run_group() {
 run_group "G2T" \
     swarms/tests/test_curl_local_shaip_g2t_endpoint.py \
     swarms/tests/test_curl_restvv_g2t_endpoint.py \
-    # swarms/tests/test_curl_terracipher_g2t_endpoint.py
+    swarms/tests/test_curl_terracipher_g2t_endpoint.py
 
 
 # ------------------------------------------------------------
@@ -69,7 +69,7 @@ run_group "G2T" \
 run_group "VariantFormatter" \
     swarms/tests/test_curl_local_shaip_vfv2_endpoint.py \
     swarms/tests/test_curl_restvv_lovd_endpoint.py \
-    # swarms/tests/test_curl_terracipher_vfv2_endpoint.py
+    swarms/tests/test_curl_terracipher_vfv2_endpoint.py
 
 
 # ------------------------------------------------------------
@@ -79,7 +79,7 @@ run_group "VariantFormatter" \
 run_group "VariantValidator" \
     swarms/tests/test_curl_local_shaip_vv_endpoint.py \
     swarms/tests/test_curl_restvv_vv_enpoints.py \
-    # swarms/tests/test_curl_terracipher_vv_endpoint.py
+    swarms/tests/test_curl_terracipher_vv_endpoint.py
 
 
 echo "============================================================" | tee -a "$MASTER_LOG"

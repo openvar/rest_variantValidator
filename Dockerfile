@@ -25,7 +25,27 @@ RUN git config http.postBuffer 500000000
 RUN pip install --upgrade pip
 
 # Install the tool
-RUN pip install -e .
+RUN pip install .
+
+###############################################################################
+# UCSC liftover chain files
+#
+# Pre-download GRCh37/GRCh38 chain files into pyliftover's cache.
+# This avoids pyliftover's obsolete HTTP download endpoint at runtime.
+###############################################################################
+
+RUN set -eux; \
+    mkdir -p /root/.pyliftover; \
+    curl --fail --location --retry 5 --retry-all-errors \
+        --connect-timeout 20 \
+        --output /root/.pyliftover/hg19ToHg38.over.chain.gz \
+        https://hgdownload.soe.ucsc.edu/goldenPath/hg19/liftOver/hg19ToHg38.over.chain.gz; \
+    curl --fail --location --retry 5 --retry-all-errors \
+        --connect-timeout 20 \
+        --output /root/.pyliftover/hg38ToHg19.over.chain.gz \
+        https://hgdownload.soe.ucsc.edu/goldenPath/hg38/liftOver/hg38ToHg19.over.chain.gz; \
+    gzip -t /root/.pyliftover/hg19ToHg38.over.chain.gz; \
+    gzip -t /root/.pyliftover/hg38ToHg19.over.chain.gz
 
 # Copy the config file into the container home directory
 COPY configuration/docker.ini /root/.variantvalidator

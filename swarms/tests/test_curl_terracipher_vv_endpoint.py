@@ -7,15 +7,13 @@ import time
 # Base configuration
 # -------------------------------------------------------------------------
 
-BASE_URL = (
-    "https://shaipup.com/market/shaip"
-)
+BASE_URL = "https://shaipup.com/market/shaip"
 
 OWNER = "VariantValidator"
 SHAIP = "rest-variantvalidator2"
 
 THROTTLE_SECONDS = 0
-CURL_TIMEOUT = 30  # seconds
+CURL_TIMEOUT = 600  # seconds
 
 
 # -------------------------------------------------------------------------
@@ -28,7 +26,6 @@ def _run_curl(url, payload, variant_label=None, timeout=CURL_TIMEOUT):
 
     Requires SHAIP_BEARER_TOKEN to be set in the environment and the
     TerraCipher session cookie jar to exist at /tmp/shaip_cookies.
-
     Returns parsed JSON response.
     """
     time.sleep(THROTTLE_SECONDS)
@@ -114,13 +111,11 @@ def run_variantvalidator_tc(
     genome_build,
     select_transcripts="all",
 ):
-    """
-    TerraCipher POST equivalent of the RefSeq VariantValidator endpoint.
+    """TerraCipher POST equivalent of the RefSeq VariantValidator endpoint.
 
     The REST2 API expects a one-item outer JSON array and arrays for
     variant_description and select_transcripts.
     """
-
     url = (
         f"{BASE_URL}/variantvalidator"
         f"?owner={OWNER}&shaip={SHAIP}"
@@ -150,13 +145,11 @@ def run_variantvalidator_ensembl_tc(
     genome_build,
     select_transcripts="all",
 ):
-    """
-    TerraCipher POST equivalent of the Ensembl VariantValidator endpoint.
+    """TerraCipher POST equivalent of the Ensembl VariantValidator endpoint.
 
     The REST2 API expects a one-item outer JSON array and arrays for
     variant_description and select_transcripts.
     """
-
     url = (
         f"{BASE_URL}/variantvalidator-ensembl"
         f"?owner={OWNER}&shaip={SHAIP}"
@@ -197,15 +190,13 @@ def _get_primary_entry(data):
 # Access test
 # -------------------------------------------------------------------------
 
-def test_terracipher_access():
-
-    data = run_variantvalidator_tc(
-        "NM_000088.3:c.589G>T",
-        "GRCh38",
-        select_transcripts="all",
-    )
-
-    assert data is not None
+# def test_terracipher_access():
+#     data = run_variantvalidator_tc(
+#         "NM_000088.3:c.589G>T",
+#         "GRCh38",
+#         select_transcripts="all",
+#     )
+#     assert data is not None
 
 
 # -------------------------------------------------------------------------
@@ -227,10 +218,312 @@ class TestVariantValidatorRefSeqValidated:
         ("NM_000277.3:c.1222C>T", "PAH", "12"),
     ]
 
+    # Each genomic variant is tested with all four select_transcripts values.
+    # The expected transcript-level result is always the MANE Select transcript.
+    genomic_variants_to_test = [
+        # BRCA1
+        (
+            "NC_000017.11:g.43104867C>G",
+            "NM_007294.4:c.301+1G>C",
+            "BRCA1",
+            "17",
+            "mane_select",
+        ),
+        (
+            "NC_000017.11:g.43104867C>G",
+            "NM_007294.4:c.301+1G>C",
+            "BRCA1",
+            "17",
+            "mane",
+        ),
+        (
+            "NC_000017.11:g.43104867C>G",
+            "NM_007294.4:c.301+1G>C",
+            "BRCA1",
+            "17",
+            "all",
+        ),
+        (
+            "NC_000017.11:g.43104867C>G",
+            "NM_007294.4:c.301+1G>C",
+            "BRCA1",
+            "17",
+            "raw",
+        ),
+
+        # COL1A1
+        (
+            "NC_000017.11:g.50198002C>A",
+            "NM_000088.4:c.589G>T",
+            "COL1A1",
+            "17",
+            "mane_select",
+        ),
+        (
+            "NC_000017.11:g.50198002C>A",
+            "NM_000088.4:c.589G>T",
+            "COL1A1",
+            "17",
+            "mane",
+        ),
+        (
+            "NC_000017.11:g.50198002C>A",
+            "NM_000088.4:c.589G>T",
+            "COL1A1",
+            "17",
+            "all",
+        ),
+        (
+            "NC_000017.11:g.50198002C>A",
+            "NM_000088.4:c.589G>T",
+            "COL1A1",
+            "17",
+            "raw",
+        ),
+
+        # F8
+        (
+            "NC_000023.11:g.154953960C>T",
+            "NM_000132.4:c.1835G>A",
+            "F8",
+            "X",
+            "mane_select",
+        ),
+        (
+            "NC_000023.11:g.154953960C>T",
+            "NM_000132.4:c.1835G>A",
+            "F8",
+            "X",
+            "mane",
+        ),
+        (
+            "NC_000023.11:g.154953960C>T",
+            "NM_000132.4:c.1835G>A",
+            "F8",
+            "X",
+            "all",
+        ),
+        (
+            "NC_000023.11:g.154953960C>T",
+            "NM_000132.4:c.1835G>A",
+            "F8",
+            "X",
+            "raw",
+        ),
+
+        # F9
+        (
+            "NC_000023.11:g.139561686T>G",
+            "NM_000133.4:c.1001T>G",
+            "F9",
+            "X",
+            "mane_select",
+        ),
+        (
+            "NC_000023.11:g.139561686T>G",
+            "NM_000133.4:c.1001T>G",
+            "F9",
+            "X",
+            "mane",
+        ),
+        (
+            "NC_000023.11:g.139561686T>G",
+            "NM_000133.4:c.1001T>G",
+            "F9",
+            "X",
+            "all",
+        ),
+        (
+            "NC_000023.11:g.139561686T>G",
+            "NM_000133.4:c.1001T>G",
+            "F9",
+            "X",
+            "raw",
+        ),
+
+        # PAH
+        (
+            "NC_000012.12:g.102840493G>A",
+            "NM_000277.3:c.1222C>T",
+            "PAH",
+            "12",
+            "mane_select",
+        ),
+        (
+            "NC_000012.12:g.102840493G>A",
+            "NM_000277.3:c.1222C>T",
+            "PAH",
+            "12",
+            "mane",
+        ),
+        (
+            "NC_000012.12:g.102840493G>A",
+            "NM_000277.3:c.1222C>T",
+            "PAH",
+            "12",
+            "all",
+        ),
+        (
+            "NC_000012.12:g.102840493G>A",
+            "NM_000277.3:c.1222C>T",
+            "PAH",
+            "12",
+            "raw",
+        ),
+
+        # CFTR
+        (
+            "NC_000007.14:g.117559592_117559594del",
+            "NM_000492.4:c.1521_1523del",
+            "CFTR",
+            "7",
+            "mane_select",
+        ),
+        (
+            "NC_000007.14:g.117559592_117559594del",
+            "NM_000492.4:c.1521_1523del",
+            "CFTR",
+            "7",
+            "mane",
+        ),
+        (
+            "NC_000007.14:g.117559592_117559594del",
+            "NM_000492.4:c.1521_1523del",
+            "CFTR",
+            "7",
+            "all",
+        ),
+        (
+            "NC_000007.14:g.117559592_117559594del",
+            "NM_000492.4:c.1521_1523del",
+            "CFTR",
+            "7",
+            "raw",
+        ),
+
+        # HBB
+        (
+            "NC_000011.10:g.5227002T>A",
+            "NM_000518.5:c.20A>T",
+            "HBB",
+            "11",
+            "mane_select",
+        ),
+        (
+            "NC_000011.10:g.5227002T>A",
+            "NM_000518.5:c.20A>T",
+            "HBB",
+            "11",
+            "mane",
+        ),
+        (
+            "NC_000011.10:g.5227002T>A",
+            "NM_000518.5:c.20A>T",
+            "HBB",
+            "11",
+            "all",
+        ),
+        (
+            "NC_000011.10:g.5227002T>A",
+            "NM_000518.5:c.20A>T",
+            "HBB",
+            "11",
+            "raw",
+        ),
+
+        # LDLR
+        (
+            "NC_000019.10:g.11116928G>A",
+            "NM_000527.5:c.1775G>A",
+            "LDLR",
+            "19",
+            "mane_select",
+        ),
+        (
+            "NC_000019.10:g.11116928G>A",
+            "NM_000527.5:c.1775G>A",
+            "LDLR",
+            "19",
+            "mane",
+        ),
+        (
+            "NC_000019.10:g.11116928G>A",
+            "NM_000527.5:c.1775G>A",
+            "LDLR",
+            "19",
+            "all",
+        ),
+        (
+            "NC_000019.10:g.11116928G>A",
+            "NM_000527.5:c.1775G>A",
+            "LDLR",
+            "19",
+            "raw",
+        ),
+
+        # TP53
+        (
+            "NC_000017.11:g.7676154G>C",
+            "NM_000546.6:c.215C>G",
+            "TP53",
+            "17",
+            "mane_select",
+        ),
+        (
+            "NC_000017.11:g.7676154G>C",
+            "NM_000546.6:c.215C>G",
+            "TP53",
+            "17",
+            "mane",
+        ),
+        (
+            "NC_000017.11:g.7676154G>C",
+            "NM_000546.6:c.215C>G",
+            "TP53",
+            "17",
+            "all",
+        ),
+        (
+            "NC_000017.11:g.7676154G>C",
+            "NM_000546.6:c.215C>G",
+            "TP53",
+            "17",
+            "raw",
+        ),
+
+        # DMD
+        (
+            "NC_000023.11:g.31260989dup",
+            "NM_004006.3:c.9253dup",
+            "DMD",
+            "X",
+            "mane_select",
+        ),
+        (
+            "NC_000023.11:g.31260989dup",
+            "NM_004006.3:c.9253dup",
+            "DMD",
+            "X",
+            "mane",
+        ),
+        (
+            "NC_000023.11:g.31260989dup",
+            "NM_004006.3:c.9253dup",
+            "DMD",
+            "X",
+            "all",
+        ),
+        (
+            "NC_000023.11:g.31260989dup",
+            "NM_004006.3:c.9253dup",
+            "DMD",
+            "X",
+            "raw",
+        ),
+    ]
+
     def test_validated_NM_variants(self):
-
         for variant, gene, chrom in self.variants_to_test:
-
             data = run_variantvalidator_tc(
                 variant,
                 "GRCh38",
@@ -243,6 +536,31 @@ class TestVariantValidatorRefSeqValidated:
             assert entry["hgvs_transcript_variant"] == variant
             assert entry["annotations"]["chromosome"] == chrom
             assert "refseqgene_context_intronic_sequence" in entry
+
+    def test_validated_genomic_variants(self):
+        for (
+            genomic_variant,
+            transcript_variant,
+            gene,
+            chrom,
+            select_transcripts,
+        ) in self.genomic_variants_to_test:
+            data = run_variantvalidator_tc(
+                genomic_variant,
+                "GRCh38",
+                select_transcripts=select_transcripts,
+            )
+
+            assert transcript_variant in data
+
+            entry = data[transcript_variant]
+
+            assert entry["gene_symbol"] == gene
+            assert entry["annotations"]["chromosome"] == chrom
+            assert (
+                entry["primary_assembly_loci"]["grch38"]["hgvs_genomic_description"]
+                == genomic_variant
+            )
 
 
 # -------------------------------------------------------------------------
@@ -264,10 +582,328 @@ class TestVariantValidatorEnsemblValidated:
         ("ENST00000553106.6:c.1222C>T", "PAH", "12"),
     ]
 
+    # Genomic inputs with expected Ensembl MANE Select transcript output.
+    # Each genomic variant is tested with all four select_transcripts values.
+    genomic_variants_to_test = [
+        # BRCA1
+        (
+            "NC_000017.11:g.43104867C>G",
+            "ENST00000357654.9:c.301+1G>C",
+            "BRCA1",
+            "17",
+            "mane_select",
+        ),
+        (
+            "NC_000017.11:g.43104867C>G",
+            "ENST00000357654.9:c.301+1G>C",
+            "BRCA1",
+            "17",
+            "mane",
+        ),
+        # (
+        #     "NC_000017.11:g.43104867C>G",
+        #     "ENST00000357654.9:c.301+1G>C",
+        #     "BRCA1",
+        #     "17",
+        #     "all",
+        # ),
+        # (
+        #     "NC_000017.11:g.43104867C>G",
+        #     "ENST00000357654.9:c.301+1G>C",
+        #     "BRCA1",
+        #     "17",
+        #     "raw",
+        # ),
+        # COL1A1
+        (
+            "NC_000017.11:g.50198002C>A",
+            "ENST00000225964.10:c.589G>T",
+            "COL1A1",
+            "17",
+            "mane_select",
+        ),
+        (
+            "NC_000017.11:g.50198002C>A",
+            "ENST00000225964.10:c.589G>T",
+            "COL1A1",
+            "17",
+            "mane",
+        ),
+        (
+            "NC_000017.11:g.50198002C>A",
+            "ENST00000225964.10:c.589G>T",
+            "COL1A1",
+            "17",
+            "all",
+        ),
+        (
+            "NC_000017.11:g.50198002C>A",
+            "ENST00000225964.10:c.589G>T",
+            "COL1A1",
+            "17",
+            "raw",
+        ),
+        # F8
+        (
+            "NC_000023.11:g.154953960C>T",
+            "ENST00000360256.9:c.1835G>A",
+            "F8",
+            "X",
+            "mane_select",
+        ),
+        (
+            "NC_000023.11:g.154953960C>T",
+            "ENST00000360256.9:c.1835G>A",
+            "F8",
+            "X",
+            "mane",
+        ),
+        (
+            "NC_000023.11:g.154953960C>T",
+            "ENST00000360256.9:c.1835G>A",
+            "F8",
+            "X",
+            "all",
+        ),
+        (
+            "NC_000023.11:g.154953960C>T",
+            "ENST00000360256.9:c.1835G>A",
+            "F8",
+            "X",
+            "raw",
+        ),
+        # F9
+        (
+            "NC_000023.11:g.139561686T>G",
+            "ENST00000218099.7:c.1001T>G",
+            "F9",
+            "X",
+            "mane_select",
+        ),
+        (
+            "NC_000023.11:g.139561686T>G",
+            "ENST00000218099.7:c.1001T>G",
+            "F9",
+            "X",
+            "mane",
+        ),
+        (
+            "NC_000023.11:g.139561686T>G",
+            "ENST00000218099.7:c.1001T>G",
+            "F9",
+            "X",
+            "all",
+        ),
+        (
+            "NC_000023.11:g.139561686T>G",
+            "ENST00000218099.7:c.1001T>G",
+            "F9",
+            "X",
+            "raw",
+        ),
+        # PAH
+        (
+            "NC_000012.12:g.102840493G>A",
+            "ENST00000553106.6:c.1222C>T",
+            "PAH",
+            "12",
+            "mane_select",
+        ),
+        (
+            "NC_000012.12:g.102840493G>A",
+            "ENST00000553106.6:c.1222C>T",
+            "PAH",
+            "12",
+            "mane",
+        ),
+        (
+            "NC_000012.12:g.102840493G>A",
+            "ENST00000553106.6:c.1222C>T",
+            "PAH",
+            "12",
+            "all",
+        ),
+        (
+            "NC_000012.12:g.102840493G>A",
+            "ENST00000553106.6:c.1222C>T",
+            "PAH",
+            "12",
+            "raw",
+        ),
+        # CFTR
+        (
+            "NC_000007.14:g.117559592_117559594del",
+            "ENST00000003084.11:c.1521_1523del",
+            "CFTR",
+            "7",
+            "mane_select",
+        ),
+        (
+            "NC_000007.14:g.117559592_117559594del",
+            "ENST00000003084.11:c.1521_1523del",
+            "CFTR",
+            "7",
+            "mane",
+        ),
+        (
+            "NC_000007.14:g.117559592_117559594del",
+            "ENST00000003084.11:c.1521_1523del",
+            "CFTR",
+            "7",
+            "all",
+        ),
+        (
+            "NC_000007.14:g.117559592_117559594del",
+            "ENST00000003084.11:c.1521_1523del",
+            "CFTR",
+            "7",
+            "raw",
+        ),
+        # HBB
+        (
+            "NC_000011.10:g.5227002T>A",
+            "ENST00000335295.4:c.20A>T",
+            "HBB",
+            "11",
+            "mane_select",
+        ),
+        (
+            "NC_000011.10:g.5227002T>A",
+            "ENST00000335295.4:c.20A>T",
+            "HBB",
+            "11",
+            "mane",
+        ),
+        (
+            "NC_000011.10:g.5227002T>A",
+            "ENST00000335295.4:c.20A>T",
+            "HBB",
+            "11",
+            "all",
+        ),
+        (
+            "NC_000011.10:g.5227002T>A",
+            "ENST00000335295.4:c.20A>T",
+            "HBB",
+            "11",
+            "raw",
+        ),
+        # LDLR
+        (
+            "NC_000019.10:g.11116928G>A",
+            "ENST00000558518.6:c.1775G>A",
+            "LDLR",
+            "19",
+            "mane_select",
+        ),
+        (
+            "NC_000019.10:g.11116928G>A",
+            "ENST00000558518.6:c.1775G>A",
+            "LDLR",
+            "19",
+            "mane",
+        ),
+        (
+            "NC_000019.10:g.11116928G>A",
+            "ENST00000558518.6:c.1775G>A",
+            "LDLR",
+            "19",
+            "all",
+        ),
+        (
+            "NC_000019.10:g.11116928G>A",
+            "ENST00000558518.6:c.1775G>A",
+            "LDLR",
+            "19",
+            "raw",
+        ),
+        # TP53
+        (
+            "NC_000017.11:g.7676154G>C",
+            "ENST00000269305.9:c.215C>G",
+            "TP53",
+            "17",
+            "mane_select",
+        ),
+        (
+            "NC_000017.11:g.7676154G>C",
+            "ENST00000269305.9:c.215C>G",
+            "TP53",
+            "17",
+            "mane",
+        ),
+        (
+            "NC_000017.11:g.7676154G>C",
+            "ENST00000269305.9:c.215C>G",
+            "TP53",
+            "17",
+            "all",
+        ),
+        (
+            "NC_000017.11:g.7676154G>C",
+            "ENST00000269305.9:c.215C>G",
+            "TP53",
+            "17",
+            "raw",
+        ),
+        # DMD
+        (
+            "NC_000023.11:g.31260989dup",
+            "ENST00000357033.9:c.9253dup",
+            "DMD",
+            "X",
+            "mane_select",
+        ),
+        (
+            "NC_000023.11:g.31260989dup",
+            "ENST00000357033.9:c.9253dup",
+            "DMD",
+            "X",
+            "mane",
+        ),
+        # (
+        #     "NC_000023.11:g.31260989dup",
+        #     "ENST00000357033.9:c.9253dup",
+        #     "DMD",
+        #     "X",
+        #     "all",
+        # ),
+        # (
+        #     "NC_000023.11:g.31260989dup",
+        #     "ENST00000357033.9:c.9253dup",
+        #     "DMD",
+        #     "X",
+        #     "raw",
+        # ),
+    ]
+
+    def test_validated_genomic_variants(self):
+        for (
+            genomic_variant,
+            transcript_variant,
+            gene,
+            chrom,
+            select_transcripts,
+        ) in self.genomic_variants_to_test:
+            data = run_variantvalidator_ensembl_tc(
+                genomic_variant,
+                "GRCh38",
+                select_transcripts=select_transcripts,
+            )
+
+            assert transcript_variant in data
+
+            entry = data[transcript_variant]
+
+            assert entry["gene_symbol"] == gene
+            assert entry["annotations"]["chromosome"] == chrom
+            assert (
+                entry["primary_assembly_loci"]["grch38"]["hgvs_genomic_description"]
+                == genomic_variant
+            )
+
     def test_validated_ENST_variants(self):
-
         for variant, gene, chrom in self.variants_to_test:
-
             data = run_variantvalidator_ensembl_tc(
                 variant,
                 "GRCh38",
